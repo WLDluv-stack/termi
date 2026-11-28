@@ -1,6 +1,32 @@
-# Globo Terráqueo en Terminal
+# 🌍 Globo Terráqueo en Terminal
+
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
+![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey)
 
 Aplicación interactiva en Python puro (sin dependencias externas) que renderiza un globo terráqueo 3D en la terminal. Se mueve automáticamente con rotación continua, se controla con las flechas del teclado y adapta sus colores, efectos visuales e información según el clima de cada país.
+
+## 🎬 Demo
+
+![Demo de termi](assets/demo.mp4)
+
+## 📦 Instalación
+
+**Requisitos:**
+
+- Python 3.10+
+- Una terminal compatible con UTF-8 (para modo Braille y Bloques; también incluye modo ASCII)
+- Sin dependencias externas: usa únicamente la biblioteca estándar (`curses`, `math`, `time`, `urllib.request`)
+
+**Pasos:**
+
+```bash
+git clone https://github.com/WLDluv-stack/termi.git
+cd termi
+python3 globo.py
+```
+
+No hay nada más que instalar: no usa `pip` ni `requirements.txt`.
 
 ## Clima por país
 
@@ -13,11 +39,6 @@ Aplicación interactiva en Python puro (sin dependencias externas) que renderiza
   - **Nublado / Niebla**: bruma y nubosidad suave sobre el país.
   - **Tormenta**: tonos oscuros de tormenta con destellos breves.
 - **País en foco**: la barra inferior muestra en tiempo real el país bajo el centro del globo, su tipo de clima, temperatura, condición y porcentaje de nubes, además de la temperatura junto a las ciudades visibles.
-
-## Requisitos
-
-- Python 3.10+ (usa únicamente la biblioteca estándar: `curses`, `math`, `time`, `urllib.request`).
-- Una terminal compatible con UTF-8 (para modo Braille y Bloques; también incluye modo ASCII).
 
 ## Ejecución
 
@@ -65,3 +86,7 @@ Por defecto la barra de controles permanece oculta para dar más espacio al glob
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## 📄 Licencia
+
+Este proyecto está bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**, una licencia copyleft: puedes usar, modificar y compartir el código, siempre que las versiones derivadas se distribuyan bajo la misma licencia. Ver el archivo [LICENSE](LICENSE) para el texto completo.
