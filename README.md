@@ -8,7 +8,9 @@ Aplicación interactiva en Python puro (sin dependencias externas) que renderiza
 
 ## 🎬 Demo
 
-![Demo de termi](assets/demo.mp4)
+![Demo de termi](assets/demo.gif)
+
+[Ver el video completo (mp4)](assets/demo.mp4)
 
 ## 📦 Instalación
 
