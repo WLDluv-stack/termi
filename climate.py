@@ -48,7 +48,6 @@ class CountryClimate:
     is_live: bool = False
 
 
-# Paises representativos cubriendo todos los continentes y zonas climaticas
 _COUNTRY_DEFS: list[tuple[str, str, float, float, str]] = [
     ("MX", "México", 23.6, -102.5, "savanna"),
     ("US", "EE.UU.", 39.8, -98.6, "temperate"),
@@ -96,11 +95,9 @@ def _seasonal_weather(
     """Calcula temperatura estacional realista (°C), condicion y nubosidad (0-100)."""
     if month is None:
         month = datetime.datetime.now().month
-    # Pico de verano: julio (mes 7) en norte, enero (mes 1) en sur
     phase = math.cos(math.radians((month - 7) * 30.0))
     if lat < 0:
         phase = -phase
-    # Menor amplitud termica cerca del ecuador
     lat_factor = min(1.0, abs(lat) / 55.0)
     seasonal_shift = phase * 11.0 * lat_factor
 
@@ -144,7 +141,7 @@ def _seasonal_weather(
         else:
             cond = "cloudy"
             clouds = 55
-    else:  # polar
+    else:
         temp = -16.0 + seasonal_shift * 1.1
         cond = "snow" if phase < 0.3 else "cloudy"
         clouds = 65
@@ -194,7 +191,7 @@ class ClimateManager:
             )
 
         self._by_code = {c.code: i for i, c in enumerate(self.countries)}
-        self.live_status = "Estacional"  # "Estacional" | "Cargando..." | "En vivo"
+        self.live_status = "Estacional"
         self._grid_w = 180
         self._grid_h = 90
         self._country_grid = self._build_country_grid()

@@ -24,9 +24,6 @@ from climate import (
 )
 from world_map import CITIES, WorldGrid
 
-# Unicode Braille dot bit masks for a 2x4 grid:
-# col 0: bits 0x01, 0x02, 0x04, 0x40
-# col 1: bits 0x08, 0x10, 0x20, 0x80
 BRAILLE_BITS = (
     (0x01, 0x08),
     (0x02, 0x10),
@@ -34,7 +31,6 @@ BRAILLE_BITS = (
     (0x40, 0x80),
 )
 
-# 2x4 Bayer-like threshold matrix (values 0..7) for smooth dithering in Braille
 BAYER_2X4 = (
     (0, 4),
     (6, 2),
@@ -49,7 +45,6 @@ MODE_LABELS = {
     "ascii": "ASCII",
 }
 
-# Mapeo aproximado de ciudades a codigo de pais para mostrar su temperatura
 CITY_COUNTRY_MAP: dict[str, str] = {
     "CDMX": "MX",
     "NYC": "US",
@@ -73,7 +68,7 @@ class GlobeState:
     lat: float = 18.0
     lon: float = -65.0
     auto_rotate: bool = True
-    auto_speed: float = 28.0  # degrees per second (positive = realistic W->E spin)
+    auto_speed: float = 28.0
     zoom: float = 1.0
     mode: str = "braille"
     show_grid: bool = True
@@ -97,7 +92,6 @@ class GlobeState:
     def step_auto(self, dt: float) -> None:
         self.frame_tick = (self.frame_tick + 1) % 100000
         if self.auto_rotate and dt > 0.0:
-            # Subtracting lon0 spins the Earth realistically from West to East
             self.lon -= self.auto_speed * dt
             self.clamp()
 
@@ -292,25 +286,20 @@ class ColorManager:
                 return curses.COLOR_YELLOW
             return curses.COLOR_GREEN
 
-        # Nieve o temperatura bajo cero -> blanco/celeste glaciar
         if cond == "snow" or temp <= 0.0:
             return _pick_shaded((240, 248, 195, 255), light)
 
-        # Tormenta -> morado/gris tormenta con destellos amarillos breves
         if cond == "storm":
             if tick % 14 == 0:
                 return 226
             return _pick_shaded((54, 60, 97, 103), light)
 
-        # Lluvia -> verde azulado / cian humedo
         if cond == "rain":
             return _pick_shaded((23, 29, 30, 37, 44), light)
 
-        # Nublado o niebla -> verde grisaceo / bruma
         if cond in ("cloudy", "fog"):
             return _pick_shaded((65, 102, 109, 145), light)
 
-        # Despejado: color segun bioma y temperatura
         if temp >= 31.0:
             return _pick_shaded((94, 136, 172, 208, 214), light)
         if country.climate == "desert":
@@ -325,7 +314,6 @@ class ColorManager:
             return _pick_shaded((22, 23, 29, 65), light)
         if country.climate == "polar":
             return _pick_shaded((195, 248, 255), light)
-        # Templado
         if temp < 8.0:
             return _pick_shaded((58, 65, 101, 107), light)
         return _pick_shaded((22, 28, 34, 70), light)
@@ -456,7 +444,7 @@ class GlobeRenderer:
                     if top is not None or bot is not None:
                         self._block_geom.append((r, c, top, bot))
 
-        else:  # ascii
+        else:
             cx = cols * 0.5
             cy = view_rows * 0.5
             ry = base_r
@@ -583,7 +571,7 @@ class GlobeRenderer:
                     ch = "▄"
                 grid[r][c] = ch
 
-        else:  # ascii
+        else:
             ocean_ramp = ".,~-"
             land_ramp = ":+*#@"
             ice_ramp = "=*%M"
@@ -642,7 +630,6 @@ class GlobeRenderer:
         view_rows = rows - hud_rows
         stdscr.erase()
 
-        # Background stars
         star_attr = curses.color_pair(colors.pair(colors.fg_star())) | curses.A_DIM
         for r in range(view_rows):
             for c in range(cols - 1):
@@ -809,7 +796,7 @@ class GlobeRenderer:
                 except curses.error:
                     pass
 
-        else:  # ascii
+        else:
             ocean_ramp = ".,~-"
             land_ramp = ":+*#@"
             ice_ramp = "=*%M"
@@ -871,7 +858,6 @@ class GlobeRenderer:
                 except curses.error:
                     pass
 
-        # Overlay visible cities
         city_attr = curses.color_pair(colors.pair(colors.fg_city())) | curses.A_BOLD
         for r, c, name in self._visible_cities(state, rows, cols):
             try:
@@ -881,7 +867,6 @@ class GlobeRenderer:
             except curses.error:
                 pass
 
-        # HUD status lines at the bottom
         hud_attr = curses.color_pair(colors.pair(colors.fg_hud()))
         focus_country = self.climate.country_at(state.lat, state.lon)
         if focus_country is None:
@@ -966,7 +951,7 @@ def handle_key(
 
     step = 6.0 / max(0.7, state.zoom)
 
-    if key in (ord("q"), ord("Q"), 27, 3):  # q, Esc / Ctrl+Esc, Ctrl+C
+    if key in (ord("q"), ord("Q"), 27, 3):
         return False
     if key in (curses.KEY_LEFT, ord("a"), ord("A"), ord("h"), ord("H")):
         state.rotate(0.0, -step)
@@ -1028,7 +1013,7 @@ def _read_curses_key(stdscr: curses.window) -> int:
         time.sleep(0.01)
         nxt = stdscr.getch()
     if nxt == -1:
-        return 27  # Esc / Ctrl+Esc en terminales estandar
+        return 27
 
     if nxt == ord("O"):
         ch = stdscr.getch()
@@ -1061,7 +1046,7 @@ def _read_curses_key(stdscr: curses.window) -> int:
         if seq == "[D":
             return curses.KEY_LEFT
         if seq in ("[27;5u", "[27;5~", "[27;5;27~", "[27;6u"):
-            return 27  # Ctrl+Esc (CSI u / modifyOtherKeys)
+            return 27
         return -1
 
     return -1

@@ -61,7 +61,6 @@ class ClimateTests(unittest.TestCase):
         self.assertEqual(eg.code, "EG")
         self.assertEqual(eg.climate, "desert")
 
-        # Ocean returns None for country_at, but nearest_country succeeds
         self.assertIsNone(self.climate.country_at(0.0, -140.0))
         self.assertIsNotNone(self.climate.nearest_country(0.0, -140.0))
 
@@ -134,24 +133,20 @@ class ProjectionAndStateTests(unittest.TestCase):
         self.assertTrue(handle_key(curses.KEY_DOWN, state))
         self.assertAlmostEqual(state.lat, 0.0, places=5)
 
-        # Space toggles auto-rotation
         self.assertTrue(handle_key(ord(" "), state))
         self.assertFalse(state.auto_rotate)
 
-        # 'v' toggles climate mode
         self.assertTrue(handle_key(ord("v"), state))
         self.assertFalse(state.climate_mode)
         self.assertTrue(handle_key(ord("v"), state))
         self.assertTrue(state.climate_mode)
 
-        # Controls hidden by default, 'i' toggles visibility
         self.assertFalse(state.show_controls)
         self.assertTrue(handle_key(ord("i"), state))
         self.assertTrue(state.show_controls)
         self.assertTrue(handle_key(ord("i"), state))
         self.assertFalse(state.show_controls)
 
-        # Mode cycles braille -> blocks -> ascii -> braille
         self.assertEqual(state.mode, "braille")
         handle_key(ord("m"), state)
         self.assertEqual(state.mode, "blocks")
@@ -215,7 +210,6 @@ class RendererTests(unittest.TestCase):
                         break
 
             try:
-                # Wait for initial curses frame before sending keys
                 start = time.monotonic()
                 while time.monotonic() - start < 4.0:
                     _drain(output_before_i)
@@ -235,7 +229,6 @@ class RendererTests(unittest.TestCase):
                     output_before_i.decode("utf-8", errors="ignore"),
                 )
 
-                # Press 'i' to reveal controls and wait for updated frame
                 os.write(master_fd, b"i")
                 wait_i = time.monotonic()
                 while time.monotonic() - wait_i < 2.0:

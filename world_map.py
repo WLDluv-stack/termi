@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-# Land polygons as (lon, lat) lists in degrees.
-# Longitudes in [-180, 180], latitudes in [-90, 90].
 LAND_POLYGONS: list[tuple[str, list[tuple[float, float]]]] = [
     (
         "North America",
@@ -188,7 +186,6 @@ LAND_POLYGONS: list[tuple[str, list[tuple[float, float]]]] = [
     ),
 ]
 
-# Notable cities as (name, lat, lon)
 CITIES: list[tuple[str, float, float]] = [
     ("CDMX", 19.43, -99.13),
     ("NYC", 40.71, -74.01),
@@ -236,7 +233,6 @@ class WorldGrid:
     def _rasterize(self, width: int, height: int) -> bytearray:
         grid = bytearray(width * height)
         for row in range(height):
-            # row 0 = +90 deg (North Pole), row height-1 = -90 deg (South Pole)
             lat = 90.0 - (row + 0.5) * (180.0 / height)
             row_offset = row * width
             for name, poly in LAND_POLYGONS:
