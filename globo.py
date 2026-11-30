@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Aplicacion de terminal interactiva para mostrar un globo terraqueo 3D.
-
-Permite rotar manualmente con las flechas (o WASD/HJKL), cuenta con
-auto-rotacion continua y adapta colores y efectos visuales segun el clima
-de cada pais (datos estacionales integrados + actualizacion en vivo).
-"""
 
 from __future__ import annotations
 
@@ -63,7 +57,6 @@ CITY_COUNTRY_MAP: dict[str, str] = {
 
 @dataclass
 class GlobeState:
-    """Mutable state for the 3D globe viewer."""
 
     lat: float = 18.0
     lon: float = -65.0
@@ -101,7 +94,6 @@ class GlobeState:
 
 
 def _is_desert_belt(lat: float, lon: float) -> bool:
-    """Approximate major desert/arid regions for classic Earth coloring."""
     if 12.0 <= lat <= 33.0 and -16.0 <= lon <= 60.0:
         return True
     if 36.0 <= lat <= 46.0 and 55.0 <= lon <= 108.0:
@@ -114,7 +106,6 @@ def _is_desert_belt(lat: float, lon: float) -> bool:
 
 
 def _is_grid_line(lat: float, lon: float, step: float = 30.0, tol: float = 1.6) -> bool:
-    """Return True if (lat, lon) lies close to a latitude or longitude graticule."""
     d_lat = abs(((lat + step * 0.5) % step) - step * 0.5)
     if d_lat < tol:
         return True
@@ -124,14 +115,12 @@ def _is_grid_line(lat: float, lon: float, step: float = 30.0, tol: float = 1.6) 
 
 
 def _star_hash(row: int, col: int) -> int:
-    """Deterministic pseudo-random integer in 0..999 for background stars."""
     h = (row * 73856093) ^ (col * 19349663) ^ 0x5F3759DF
     h = ((h >> 16) ^ h) * 0x45D9F3B
     return abs((h >> 16) ^ h) % 1000
 
 
 def _weather_anim_hit(row: int, col: int, tick: int, mod: int) -> bool:
-    """Patron determinista animado para gotas de lluvia, copos de nieve o destellos."""
     h = ((row - tick) * 73856093) ^ ((col + (tick // 3)) * 19349663)
     h = ((h >> 16) ^ h) * 0x45D9F3B
     return (abs((h >> 16) ^ h) % mod) == 0
@@ -144,7 +133,6 @@ def _char_width(ch: str) -> int:
 
 
 def _fit_hud_line(text: str, max_cols: int) -> str:
-    """Recorta y rellena con espacios segun ancho visual en columnas."""
     out: list[str] = []
     width = 0
     for ch in text:
@@ -164,7 +152,6 @@ def project_point(
     center_lat_deg: float,
     center_lon_deg: float,
 ) -> tuple[float, float, float]:
-    """Project world (lat, lon) onto view-space unit sphere (x_right, y_up, z_front)."""
     lat = math.radians(lat_deg)
     dlon = math.radians(lon_deg - center_lon_deg)
     lat0 = math.radians(center_lat_deg)
@@ -191,7 +178,6 @@ def unproject_pixel(
     cos_lat0: float,
     center_lon_deg: float,
 ) -> tuple[float, float]:
-    """Map view-space unit sphere point (x_v, y_v, z_v) to world (lat_deg, lon_deg)."""
     x_loc = z_v * cos_lat0 - y_v * sin_lat0
     y_loc = x_v
     z_loc = z_v * sin_lat0 + y_v * cos_lat0
@@ -213,7 +199,6 @@ def _pick_shaded(palette: tuple[int, ...], light: float) -> int:
 
 
 class ColorManager:
-    """Manages curses color pairs with graceful 256-color and 8-color fallbacks."""
 
     def __init__(self) -> None:
         self.has_color = False
@@ -271,7 +256,6 @@ class ColorManager:
     def fg_country_climate(
         self, light: float, country: CountryClimate, tick: int = 0
     ) -> int:
-        """Elige el color del pais segun su clima, temperatura y condicion actual."""
         cond = country.condition
         temp = country.temp_c
 
@@ -340,7 +324,6 @@ class ColorManager:
 
 
 class GlobeRenderer:
-    """Renders the 3D Earth into character cells for curses or plain text."""
 
     LIGHT_DIR = (-0.48, 0.38, 0.79)
 
@@ -493,7 +476,6 @@ class GlobeRenderer:
     def render_snapshot(
         self, state: GlobeState, rows: int = 36, cols: int = 90
     ) -> list[str]:
-        """Render a plain-text frame (useful for --snapshot and automated tests)."""
         hud_rows = self._hud_rows(state)
         self._build_geometry(rows, cols, state.mode, state.zoom, hud_rows)
         view_rows = max(4, rows - hud_rows)
@@ -614,7 +596,6 @@ class GlobeRenderer:
     def draw_curses(
         self, stdscr: curses.window, state: GlobeState, colors: ColorManager
     ) -> None:
-        """Render the globe and HUD directly to the curses window."""
         rows, cols = stdscr.getmaxyx()
         if rows < 9 or cols < 26:
             stdscr.erase()
@@ -945,7 +926,6 @@ class GlobeRenderer:
 def handle_key(
     key: int, state: GlobeState, climate_mgr: ClimateManager | None = None
 ) -> bool:
-    """Apply a keypress to `state`. Returns False if the user wants to quit."""
     if key == -1:
         return True
 
@@ -1003,7 +983,6 @@ def handle_key(
 
 
 def _read_curses_key(stdscr: curses.window) -> int:
-    """Lee una tecla de curses y decodifica secuencias CSI/SS3 y Ctrl+Esc."""
     key = stdscr.getch()
     if key != 27:
         return key

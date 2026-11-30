@@ -1,4 +1,3 @@
-"""World geography polygons, cities, and fast equirectangular grid rasterizer."""
 
 from __future__ import annotations
 
@@ -203,7 +202,6 @@ CITIES: list[tuple[str, float, float]] = [
 
 
 def _scanline_fill(poly: list[tuple[float, float]], lat: float) -> list[tuple[float, float]]:
-    """Return sorted (lon_start, lon_end) intervals where `lat` crosses `poly`."""
     xs: list[float] = []
     n = len(poly)
     for i in range(n):
@@ -217,13 +215,6 @@ def _scanline_fill(poly: list[tuple[float, float]], lat: float) -> list[tuple[fl
 
 
 class WorldGrid:
-    """Fast equirectangular lookup grid for Earth surface types.
-
-    Cell values:
-      0 = ocean
-      1 = land
-      2 = polar/ice (Antarctica, Greenland interior, high-latitude ice)
-    """
 
     def __init__(self, width: int = 720, height: int = 360) -> None:
         self.width = width
@@ -246,7 +237,6 @@ class WorldGrid:
         return grid
 
     def sample(self, lat_deg: float, lon_deg: float) -> int:
-        """Return 0 (ocean), 1 (land), or 2 (ice) at the given lat/lon in degrees."""
         row = int((90.0 - lat_deg) * (self.height / 180.0))
         if row < 0:
             row = 0

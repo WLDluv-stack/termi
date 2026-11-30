@@ -1,4 +1,3 @@
-"""Datos climaticos por pais, mapeo de biomas y clima en tiempo real (Open-Meteo)."""
 
 from __future__ import annotations
 
@@ -34,7 +33,6 @@ CLIMATE_LABELS: dict[str, str] = {
 
 @dataclass
 class CountryClimate:
-    """Representa un pais/region con su bioma climatico y estado del tiempo actual."""
 
     code: str
     name: str
@@ -92,7 +90,6 @@ _COUNTRY_DEFS: list[tuple[str, str, float, float, str]] = [
 def _seasonal_weather(
     lat: float, climate: str, month: int | None = None
 ) -> tuple[float, str, int]:
-    """Calcula temperatura estacional realista (°C), condicion y nubosidad (0-100)."""
     if month is None:
         month = datetime.datetime.now().month
     phase = math.cos(math.radians((month - 7) * 30.0))
@@ -150,7 +147,6 @@ def _seasonal_weather(
 
 
 def wmo_to_condition(code: int) -> str:
-    """Convierte codigo WMO de Open-Meteo a condicion interna."""
     if code in (0, 1):
         return "clear"
     if code in (2, 3):
@@ -167,7 +163,6 @@ def wmo_to_condition(code: int) -> str:
 
 
 class ClimateManager:
-    """Gestiona los datos climaticos por pais, mapeo espacial y refresco en vivo."""
 
     def __init__(
         self, world: WorldGrid | None = None, month: int | None = None
@@ -197,7 +192,6 @@ class ClimateManager:
         self._country_grid = self._build_country_grid()
 
     def _build_country_grid(self) -> list[int]:
-        """Asigna cada celda terrestre de 2x2 grados al pais mas cercano."""
         vecs: list[tuple[float, float, float]] = []
         for c in self.countries:
             la = math.radians(c.lat)
@@ -247,7 +241,6 @@ class ClimateManager:
         return grid
 
     def country_at(self, lat_deg: float, lon_deg: float) -> CountryClimate | None:
-        """Devuelve el pais correspondiente a (lat, lon) si hay tierra."""
         row = int((90.0 - lat_deg) * (self._grid_h / 180.0))
         row = max(0, min(self._grid_h - 1, row))
         col = int(((lon_deg + 180.0) % 360.0) * (self._grid_w / 360.0))
@@ -259,7 +252,6 @@ class ClimateManager:
             return self.countries[idx]
 
     def nearest_country(self, lat_deg: float, lon_deg: float) -> CountryClimate:
-        """Devuelve el pais en (lat, lon) o el pais mas cercano si esta sobre oceano."""
         direct = self.country_at(lat_deg, lon_deg)
         if direct is not None:
             return direct
@@ -285,7 +277,6 @@ class ClimateManager:
         return best
 
     def fetch_live_async(self, timeout: float = 4.5) -> None:
-        """Consulta el clima real de todos los paises en segundo plano via Open-Meteo."""
         with self._lock:
             self.live_status = "Cargando..."
 

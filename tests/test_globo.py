@@ -1,4 +1,3 @@
-"""Automated tests for world map, climate per country, 3D projection, and PTY execution."""
 
 from __future__ import annotations
 
